@@ -11,10 +11,11 @@
 <body>
 
 <header>
-  <div class="brand"><h1>🥣 Akara & Koko</h1><p data-i18n="tagline">Fresh • Hot • Bottled or Servable</p></div>
+  <div class="brand"><h1>🥣 Akara & Koko</h1><p class="tagline" data-i18n="tagline">Fresh • Hot • Bottled or Servable</p></div>
   <div class="header-actions">
     <button id="languageToggle" onclick="toggleLanguage()" aria-label="Change language">Yorùbá</button>
-    <button onclick="showAdmin()" data-i18n="admin">Admin</button>
+    <button data-i18n="admin" onclick="showAdmin()">Admin</button>
+    <button id="theme-toggle" type="button" aria-label="Switch theme">🌓 Auto</button>
   </div>
 </header>
 
@@ -49,18 +50,47 @@
       <p class="grand-total"><strong>Grand Total: ₦<span id="grandTotal">0</span></strong></p>
     </div>
 
+    <!-- MoMo PSB Direct Transfer & WhatsApp Confirmation Card -->
+<section id="momo-checkout-card" style="background:#fff; border:2px solid #8b0000; border-radius:12px; padding:16px; margin-top:16px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <span style="font-weight:700; color:#8b0000; font-size:1.05rem;">Pay via MoMo PSB</span>
+    <span style="background:#ffcc00; color:#111; font-weight:700; font-size:0.75rem; padding:3px 8px; border-radius:6px;">INSTANT TRANSFER</span>
+  </div>
+
+  <p style="margin:4px 0; font-size:0.9rem; color:#444;">Transfer exact order total to:</p>
+
+  <div style="background:#fdf8f5; border:1px dashed #8b0000; border-radius:8px; padding:12px; margin:10px 0;">
+    <div style="font-size:0.85rem; color:#555;">Bank: <strong>MoMo PSB (MTN)</strong></div>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin:6px 0;">
+      <span id="momo-acct-display" style="font-size:1.35rem; font-weight:800; letter-spacing:1px; color:#111;">8030416896</span>
+      <button id="copy-momo-btn" type="button" data-i18n="copyAccount" onclick="copyMomoAccount()">Copy Number</button>    </div>
+    <div style="font-size:0.85rem; color:#333;">Account Name: <strong>SAFIRIYU KAFAYAT BOLANLE</strong></div>
+  </div>
+
+  <div style="display:grid; gap:8px; margin-top:12px;">
+    <button type="button" onclick="dialMomoUSSD()" style="width:100%; background:#ffcc00; color:#111; border:none; border-radius:8px; padding:12px; font-weight:700; font-size:0.95rem; cursor:pointer;">
+      Dial *671# (MTN MoMo USSD)
+    </button>
+
+    <button type="button" id="whatsapp-confirm-btn" style="width:100%; background:#25D366; color:#fff; border:none; border-radius:8px; padding:13px; font-weight:700; font-size:1rem; cursor:pointer;">
+      Send Order &amp; Receipt via WhatsApp
+    </button>
+  </div>
+</section>
+
     <fieldset class="payment-options">
       <legend data-i18n="payment">Payment</legend>
       <label><input type="radio" name="payment" value="WhatsApp / Cash" checked> <span data-i18n="cash">WhatsApp / Cash on delivery</span></label>
-      <label><input type="radio" name="payment" value="Paystack"> Paystack</label>
-      <label><input type="radio" name="payment" value="Flutterwave"> Flutterwave</label>
+      <label><input type="radio" name="payment" value="MoMo PSB transfer"> MoMo PSB transfer</label>
     </fieldset>
 
-    <div class="delivery-confirmation">
-      <label for="confirmationKey">Admin delivery confirmation key
-        <input type="text" id="confirmationKey" maxlength="8" autocomplete="off" placeholder="Enter key after WhatsApp confirmation">
-      </label>
-      <small>Online payment is enabled only after an admin confirms delivery availability.</small>
+    <div id="momoPaymentDetails" class="momo-payment-details" hidden>
+      <h3>Transfer to MoMo PSB</h3>
+      <p>Account number: <strong id="momoAccountNumber"></strong></p>
+      <img id="momoQr" class="momo-qr" alt="QR code containing the MoMo PSB account details">
+      <small>Scan to read the account details. This QR does not initiate or verify a payment. Confirm transfers in your MoMo account before fulfilling an order.</small>
+      <button type="button" class="secondary" data-i18n="printQr" onclick="printMomoPaymentSign()">Download / Print QR Note</button>
+      <p id="momoPaymentStatus" role="status" aria-live="polite"></p>
     </div>
 
     <div class="delivery">

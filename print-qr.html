@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Printable Shop QR Poster — Akara &amp; Koko</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .no-print {
+      margin-bottom: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .no-print input {
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 280px;
+    }
+    .no-print button {
+      background: #8b0000;
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    /* A4 Poster Canvas */
+    .poster {
+      width: 148mm; /* A5 crisp counter standee size; fits 2-up or centered on A4 */
+      min-height: 210mm;
+      background: #ffffff;
+      border: 4px solid #8b0000;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .header {
+      background: #8b0000;
+      color: #ffffff;
+      padding: 24px 16px;
+    }
+    .header h1 {
+      font-size: 2rem;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .header p {
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+    .qr-section {
+      padding: 22px 20px 10px;
+    }
+    .scan-badge {
+      display: inline-block;
+      background: #ffcc00;
+      color: #111;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+    .qr-frame {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 12px;
+      padding: 10px;
+      border: 3px solid #111;
+      border-radius: 12px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .steps {
+      font-size: 0.92rem;
+      color: #333;
+      line-height: 1.5;
+      margin: 0 auto;
+      max-width: 340px;
+    }
+    .momo-box {
+      margin: 14px 20px;
+      background: #fff8e6;
+      border: 2px dashed #d49b00;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .momo-box .label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #7a5800;
+      text-transform: uppercase;
+    }
+    .momo-box .acct {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #111;
+      letter-spacing: 1.5px;
+      margin: 4px 0;
+    }
+    .momo-box .name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #8b0000;
+    }
+    .footer {
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .poster { box-shadow: none; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Interactive setup bar (hidden automatically when printing) -->
+  <div class="no-print">
+    <input id="url-input" type="text" placeholder="Paste live app URL (e.g. https://akara-koko.netlify.app)" />
+    <button type="button" onclick="updatePoster()">Update QR</button>
+    <button type="button" onclick="window.print()" style="background:#111;">Print Poster (Ctrl+P)</button>
+  </div>
+
+  <div class="poster">
+    <div class="header">
+      <h1>Akara &amp; Koko</h1>
+      <p>Fresh &bull; Hot &bull; Bottled or Servable</p>
+    </div>
+
+    <div class="qr-section">
+      <div class="scan-badge">Scan to Order &amp; Pay</div>
+      <div class="qr-frame">
+        <img id="qr-img" alt="Scan to open Akara & Koko Menu and MoMo PSB Payment" />
+      </div>
+      <p class="steps">
+        <strong>1.</strong> Scan QR code with your phone camera<br />
+        <strong>2.</strong> Pick your Akara &amp; Koko items<br />
+        <strong>3.</strong> Transfer directly to <strong>MoMo PSB</strong> &amp; confirm on WhatsApp
+      </p>
+    </div>
+
+    <div class="momo-box">
+      <div class="label">Direct MoMo PSB Transfer Account</div>
+      <div class="acct" id="poster-acct">8030416896</div>
+      <div class="name" id="poster-name">SAFIRIYU KAFAYAT BOLANLE &bull; MoMo PSB</div>
+    </div>
+
+    <div class="footer">
+      WhatsApp Orders: <strong id="poster-wa">+234 803 041 6896</strong> &bull; Adeun, Abeokuta
+    </div>
+  </div>
+
+  <script>
+    // Default live URL — update before printing once deployed
+    const DEFAULT_APP_URL = "https://akara-koko.netlify.app";
+
+    function renderQR(targetUrl) {
+      const encoded = encodeURIComponent(targetUrl);
+      document.getElementById("qr-img").src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=4&data=${encoded}`;
+    }
+
+    function updatePoster() {
+      const val = document.getElementById("url-input").value.trim();
+      if (val) renderQR(val);
+    }
+
+    document.getElementById("url-input").value = DEFAULT_APP_URL;
+    renderQR(DEFAULT_APP_URL);
+  </script>
+</body>
+</html>
