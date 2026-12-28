@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { Pool } = require("pg");
+const QRCode = require("qrcode");
 
 const root = __dirname;
 const dataDirectory = path.join(root, "data");
@@ -11,6 +12,7 @@ const sessionsFile = path.join(dataDirectory, "sessions.json");
 const adminCredentialFile = path.join(dataDirectory, "admin.json");
 const port = Number(process.env.PORT || 3000);
 const databaseUrl = process.env.DATABASE_URL;
+const momoAccountNumber = process.env.MOMO_ACCOUNT_NUMBER || "8030416896";
 const sessionDurationMs = 8 * 60 * 60 * 1000;
 const loginAttempts = new Map();
 const loginWindowMs = 15 * 60 * 1000;
@@ -187,6 +189,14 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   try {
+    if (req.method === "GET" && url.pathname === "/api/payment-details") {
+      const qrCode = await QRCode.toDataURL(`MoMo PSB account number: ${momoAccountNumber}`, {
+        errorCorrectionLevel: "M",
+        margin: 2,
+        width: 240
+      });
+      return send(res, 200, { provider: "MoMo PSB", accountNumber: momoAccountNumber, qrCode });
+    }
     if (req.method === "POST" && url.pathname === "/api/admin/login") {
       const { password } = await jsonBody(req);
       if (!loginAllowed(req)) return send(res, 429, { error: "Too many login attempts. Try again later." });
