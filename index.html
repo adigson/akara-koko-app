@@ -72,7 +72,7 @@
       Dial *671# (MTN MoMo USSD)
     </button>
 
-    <button type="button" id="whatsapp-confirm-btn" style="width:100%; background:#25D366; color:#fff; border:none; border-radius:8px; padding:13px; font-weight:700; font-size:1rem; cursor:pointer;">
+    <button type="button" id="whatsapp-confirm-btn" onclick="checkout()" style="width:100%; background:#25D366; color:#fff; border:none; border-radius:8px; padding:13px; font-weight:700; font-size:1rem; cursor:pointer;">
       Send Order &amp; Receipt via WhatsApp
     </button>
   </div>
@@ -86,8 +86,14 @@
 
     <div id="momoPaymentDetails" class="momo-payment-details" hidden>
       <h3>Transfer to MoMo PSB</h3>
-      <p>Account number: <strong id="momoAccountNumber"></strong></p>
-      <img id="momoQr" class="momo-qr" alt="QR code containing the MoMo PSB account details">
+      <p>Account number: <strong id="momoAccountNumber">8030416896</strong></p>
+      <p>Account name: <strong>SAFIRIYU KAFAYAT BOLANLE</strong></p>
+      <img
+        id="momoQr"
+        class="momo-qr"
+        src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=MoMo%20PSB%20%7C%208030416896%20%7C%20SAFIRIYU%20KAFAYAT%20BOLANLE"
+        alt="QR code containing the MoMo PSB account details"
+      >
       <small>Scan to read the account details. This QR does not initiate or verify a payment. Confirm transfers in your MoMo account before fulfilling an order.</small>
       <button type="button" class="secondary" data-i18n="printQr" onclick="printMomoPaymentSign()">Download / Print QR Note</button>
       <p id="momoPaymentStatus" role="status" aria-live="polite"></p>
@@ -103,8 +109,8 @@
   <select id="deliveryLocation" onchange="updateDeliveryFee()" required>
   <option value="">Select Delivery Location</option>
   <option value="500">Within Adeun – ₦500</option>
-  <option value="800">Within Abeokuta – ₦800</option>
-  <option value="1500">Outside Abeokuta – ₦1500</option>
+  <option value="800">By Lafenwa/Soyoye – ₦800</option>
+  <option value="1500">Within Abeokuta but Outside Lafenwa/Soyoye – ₦1500</option>
 </select>
 
   <select id="deliveryTime" required>
@@ -112,6 +118,9 @@
     <option value="Morning (6am – 9am)">Morning (6am – 9am)</option>
     <option value="Late Morning (9am – 12pm)">Late Morning (9am – 12pm)</option>
     <option value="Afternoon (12pm – 3pm)">Afternoon (12pm – 3pm)</option>
+    <option value="Late Afternoon (3pm – 6pm)">Late Afternoon (3pm – 6pm)</option>
+    <option value="Night (6pm – 9pm)">Night (6pm – 9pm)</option>
+    
   </select>
 </div>
     <section class="delivery-policy" aria-label="Delivery policy acceptance">
