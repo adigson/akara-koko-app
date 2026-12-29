@@ -51,32 +51,33 @@
     </div>
 
     <!-- MoMo PSB Direct Transfer & WhatsApp Confirmation Card -->
-<section id="momo-checkout-card" style="background:#fff; border:2px solid #8b0000; border-radius:12px; padding:16px; margin-top:16px;">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-    <span style="font-weight:700; color:#8b0000; font-size:1.05rem;">Pay via MoMo PSB</span>
-    <span style="background:#ffcc00; color:#111; font-weight:700; font-size:0.75rem; padding:3px 8px; border-radius:6px;">INSTANT TRANSFER</span>
-  </div>
+    <section id="momo-checkout-card" style="background:#fff; border:2px solid #8b0000; border-radius:12px; padding:16px; margin-top:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-weight:700; color:#8b0000; font-size:1.05rem;">Pay via MoMo PSB</span>
+        <span style="background:#ffcc00; color:#111; font-weight:700; font-size:0.75rem; padding:3px 8px; border-radius:6px;">INSTANT TRANSFER</span>
+      </div>
 
-  <p style="margin:4px 0; font-size:0.9rem; color:#444;">Transfer exact order total to:</p>
+      <p style="margin:4px 0; font-size:0.9rem; color:#444;">Transfer exact order total to:</p>
 
-  <div style="background:#fdf8f5; border:1px dashed #8b0000; border-radius:8px; padding:12px; margin:10px 0;">
-    <div style="font-size:0.85rem; color:#555;">Bank: <strong>MoMo PSB (MTN)</strong></div>
-    <div style="display:flex; align-items:center; justify-content:space-between; margin:6px 0;">
-      <span id="momo-acct-display" style="font-size:1.35rem; font-weight:800; letter-spacing:1px; color:#111;">8030416896</span>
-      <button id="copy-momo-btn" type="button" data-i18n="copyAccount" onclick="copyMomoAccount()">Copy Number</button>    </div>
-    <div style="font-size:0.85rem; color:#333;">Account Name: <strong>SAFIRIYU KAFAYAT BOLANLE</strong></div>
-  </div>
+      <div style="background:#fdf8f5; border:1px dashed #8b0000; border-radius:8px; padding:12px; margin:10px 0;">
+        <div style="font-size:0.85rem; color:#555;">Bank: <strong>MoMo PSB (MTN)</strong></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin:6px 0;">
+          <span id="momo-acct-display" style="font-size:1.35rem; font-weight:800; letter-spacing:1px; color:#111;">8030416896</span>
+          <button id="copy-momo-btn" type="button" data-i18n="copyAccount" onclick="copyMomoAccount()">Copy Number</button>
+        </div>
+        <div style="font-size:0.85rem; color:#333;">Account Name: <strong>SAFIRIYU KAFAYAT BOLANLE</strong></div>
+      </div>
 
-  <div style="display:grid; gap:8px; margin-top:12px;">
-    <button type="button" onclick="dialMomoUSSD()" style="width:100%; background:#ffcc00; color:#111; border:none; border-radius:8px; padding:12px; font-weight:700; font-size:0.95rem; cursor:pointer;">
-      Dial *671# (MTN MoMo USSD)
-    </button>
+      <div style="display:grid; gap:8px; margin-top:12px;">
+        <button type="button" onclick="dialMomoUSSD()" style="width:100%; background:#ffcc00; color:#111; border:none; border-radius:8px; padding:12px; font-weight:700; font-size:0.95rem; cursor:pointer;">
+          Dial *671# (MTN MoMo USSD)
+        </button>
 
-    <button type="button" id="whatsapp-confirm-btn" onclick="checkout()" style="width:100%; background:#25D366; color:#fff; border:none; border-radius:8px; padding:13px; font-weight:700; font-size:1rem; cursor:pointer;">
-      Send Order &amp; Receipt via WhatsApp
-    </button>
-  </div>
-</section>
+        <button type="button" id="whatsapp-confirm-btn" onclick="checkout()" style="width:100%; background:#25D366; color:#fff; border:none; border-radius:8px; padding:13px; font-weight:700; font-size:1rem; cursor:pointer;">
+          Send Order &amp; Receipt via WhatsApp
+        </button>
+      </div>
+    </section>
 
     <fieldset class="payment-options">
       <legend data-i18n="payment">Payment</legend>
@@ -100,29 +101,29 @@
     </div>
 
     <div class="delivery">
-  <h3>Delivery Details</h3>
+      <h3>Delivery Details</h3>
 
-  <input type="text" id="customerName" placeholder="Your Name" required />
-  <input type="tel" id="customerPhone" placeholder="Phone Number" required />
-  <textarea id="customerAddress" placeholder="Delivery Address" required></textarea>
+      <input type="text" id="customerName" placeholder="Your Name" required />
+      <input type="tel" id="customerPhone" placeholder="Phone Number" required />
+      <textarea id="customerAddress" placeholder="Delivery Address" required></textarea>
 
-  <select id="deliveryLocation" onchange="updateDeliveryFee()" required>
-  <option value="">Select Delivery Location</option>
-  <option value="500">Within Adeun – ₦500</option>
-  <option value="800">By Lafenwa/Soyoye – ₦800</option>
-  <option value="1500">Within Abeokuta but Outside Lafenwa/Soyoye – ₦1500</option>
-</select>
+      <select id="deliveryLocation" onchange="updateDeliveryFee()" required>
+        <option value="">Select Delivery Location</option>
+        <option value="500">Within Adeun – ₦500</option>
+        <option value="800">By Lafenwa/Soyoye – ₦800</option>
+        <option value="1500">Within Abeokuta but Outside Lafenwa/Soyoye – ₦1500</option>
+      </select>
 
-  <select id="deliveryTime" required>
-    <option value="">Preferred Delivery Time</option>
-    <option value="Morning (6am – 9am)">Morning (6am – 9am)</option>
-    <option value="Late Morning (9am – 12pm)">Late Morning (9am – 12pm)</option>
-    <option value="Afternoon (12pm – 3pm)">Afternoon (12pm – 3pm)</option>
-    <option value="Late Afternoon (3pm – 6pm)">Late Afternoon (3pm – 6pm)</option>
-    <option value="Night (6pm – 9pm)">Night (6pm – 9pm)</option>
-    
-  </select>
-</div>
+      <select id="deliveryTime" required>
+        <option value="">Preferred Delivery Time</option>
+        <option value="Morning (6am – 9am)">Morning (6am – 9am)</option>
+        <option value="Late Morning (9am – 12pm)">Late Morning (9am – 12pm)</option>
+        <option value="Afternoon (12pm – 3pm)">Afternoon (12pm – 3pm)</option>
+        <option value="Late Afternoon (3pm – 6pm)">Late Afternoon (3pm – 6pm)</option>
+        <option value="Night (6pm – 9pm)">Night (6pm – 9pm)</option>
+      </select>
+    </div>
+
     <section class="delivery-policy" aria-label="Delivery policy acceptance">
       <div class="policy-agreement">
         <label for="acceptDeliveryPolicy">
@@ -146,9 +147,18 @@
     </dialog>
 
     <div class="checkout-actions">
-      <button onclick="checkout()" data-i18n="whatsapp">Place order via WhatsApp</button>
-      <button class="secondary" onclick="downloadReceipt()" data-i18n="receipt">Download receipt PDF</button>
+      <button type="button" id="sendWhatsappDraftBtn" class="btn btn-primary">
+        Open WhatsApp Order Draft
+      </button>
+      <button type="button" id="markPendingTransferBtn" class="btn btn-secondary">
+        I Have Initiated Transfer (Pending Verification)
+      </button>
+      <button type="button" class="secondary" onclick="downloadReceipt()" data-i18n="receipt">Download receipt PDF</button>
     </div>
+
+    <p id="paymentStatusBanner" class="status-banner status-unverified" role="status" aria-live="polite">
+      Draft only — payment has not been verified yet.
+    </p>
   </section>
 
   <section id="adminPanel" class="admin-panel" hidden>

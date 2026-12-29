@@ -8,6 +8,12 @@ const VENDOR_CONFIG = {
   liveMenuUrl: window.location.origin
 };
 
+const MOMO_CONFIG = {
+  accountNumber: VENDOR_CONFIG.momoAccountNumber,
+  accountName: VENDOR_CONFIG.momoAccountName,
+  whatsapp: VENDOR_CONFIG.whatsappNumber,
+};
+
 // Copy MoMo account number with instant feedback
 function copyMomoAccount() {
   const btn = document.getElementById("copy-momo-btn");
@@ -70,10 +76,10 @@ function sendOrderToWhatsApp(cartItems, totalAmount, customerName = "", delivery
     "--------------------------",
     ...lines,
     "--------------------------",
-    `*Total Paid / Due:* ₦${totalAmount.toLocaleString()}`,
-    `*Paid To:* ${VENDOR_CONFIG.bankName} (${VENDOR_CONFIG.momoAccountNumber})`,
+    `*Total Due (Unverified):* ₦${totalAmount.toLocaleString()}`,
+    `*Pay To:* ${VENDOR_CONFIG.bankName} (${VENDOR_CONFIG.momoAccountNumber})`,
     "",
-    "_I have transferred to your MoMo PSB account (attaching receipt below)._"
+    "_[DRAFT - UNVERIFIED PAYMENT] Please attach transfer receipt/reference after sending._"
   ]
     .filter(Boolean)
     .join("\n");
@@ -151,6 +157,116 @@ const translations = {
   }
 };
 
+function getCopy(lang = language) {
+  if (lang === "yo") {
+    return {
+      draftToast: "Àkọsílẹ̀ àṣẹ ṣí sínú WhatsApp — ìsanwó kò tíì jẹ́rìí sí.",
+      pendingToast: "A ti fi àṣẹ sí ipò Ìdánwò MoMo (kì í ṣe ìsanwó parí).",
+      bannerDraft: "Àkọsílẹ̀ nìkan — a kò tíì rí ìṣírí ìsanwó ní MoMo PSB.",
+      bannerPending: "Ìṣírí ìsanwó wà ní ìdánwò — àṣẹ yóò bẹ̀rẹ̀ lẹ́yìn tí 8030416896 bá gbà á.",
+      waPrefix: "[DRAFT - UNVERIFIED PAYMENT]",
+    };
+  }
+  return {
+    draftToast: "WhatsApp draft opened — awaiting transfer (not paid yet).",
+    pendingToast: "Marked as Pending MoMo Verification (not confirmed paid).",
+    bannerDraft: "Draft only — no payment has been verified yet.",
+    bannerPending: "Pending MoMo PSB verification — kitchen starts only after credit to 8030416896.",
+    waPrefix: "[DRAFT - UNVERIFIED PAYMENT]",
+  };
+}
+
+function showToast(message) {
+  const banner = document.getElementById("paymentStatusBanner");
+  const momoStatus = document.getElementById("momoPaymentStatus");
+  if (banner) {
+    banner.textContent = message;
+  } else if (momoStatus) {
+    momoStatus.textContent = message;
+  }
+}
+
+function buildOrderSnapshot() {
+  const details = getOrderDetails();
+  const locationEl = document.getElementById("deliveryLocation");
+  const summary = cart
+    .map(item => `${item.quantity} × ${item.name} (₦${item.price * item.quantity})`)
+    .join(", ");
+
+  return {
+    id: Date.now().toString().slice(-6),
+    items: cart,
+    summary,
+    total,
+    deliveryFee,
+    grandTotal: total + deliveryFee,
+    location: locationEl?.options?.[locationEl.selectedIndex]?.text || details.location,
+    deliveryTime: details.deliveryTime,
+    customerName: document.getElementById("customerName")?.value.trim() || "",
+    phone: document.getElementById("customerPhone")?.value.trim() || "",
+    address: document.getElementById("customerAddress")?.value.trim() || "",
+    payment: details.payment,
+  };
+}
+
+function saveOrderRecord(order, paymentStatus) {
+  const existing = JSON.parse(localStorage.getItem("akaraKokoOrders") || "[]");
+  const record = {
+    ...order,
+    paymentStatus, // "draft_only" | "pending_momo_verification"
+    verified: false,
+    updatedAt: new Date().toISOString(),
+  };
+  existing.unshift(record);
+  localStorage.setItem("akaraKokoOrders", JSON.stringify(existing.slice(0, 50)));
+  return record;
+}
+
+function setPaymentBanner(state, lang = language) {
+  const banner = document.getElementById("paymentStatusBanner");
+  if (!banner) return;
+  const copy = getCopy(lang);
+  banner.classList.remove("status-unverified", "status-pending");
+
+  if (state === "pending_momo_verification") {
+    banner.classList.add("status-pending");
+    banner.textContent = copy.bannerPending;
+  } else {
+    banner.classList.add("status-unverified");
+    banner.textContent = copy.bannerDraft;
+  }
+}
+
+function openWhatsAppDraft(order, lang = language) {
+  const copy = getCopy(lang);
+  saveOrderRecord(order, "draft_only");
+  setPaymentBanner("draft_only", lang);
+
+  const lines = [
+    copy.waPrefix,
+    `Order: ${order.summary}`,
+    `Total: ₦${Number(order.grandTotal ?? order.total ?? 0).toLocaleString()}`,
+    order.customerName ? `Customer: ${order.customerName}` : null,
+    order.phone ? `Phone: ${order.phone}` : null,
+    order.address ? `Address: ${order.address}` : null,
+    order.location ? `Area: ${order.location}` : null,
+    order.deliveryTime ? `Time: ${order.deliveryTime}` : null,
+    `MoMo PSB: ${MOMO_CONFIG.accountNumber} (${MOMO_CONFIG.accountName})`,
+    "Note: Please attach transfer receipt/reference after sending.",
+  ].filter(Boolean);
+
+  const url = `https://wa.me/${MOMO_CONFIG.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+  showToast(copy.draftToast);
+}
+
+function confirmTransferInitiated(order, lang = language) {
+  const copy = getCopy(lang);
+  saveOrderRecord(order, "pending_momo_verification");
+  setPaymentBanner("pending_momo_verification", lang);
+  showToast(copy.pendingToast);
+}
+
 function addToCart(name, price) {
   const item = cart.find(entry => entry.name === name && entry.price === price);
   if (item) item.quantity += 1;
@@ -214,7 +330,30 @@ function validateOrder() {
   return true;
 }
 
-async function saveOrder() {
+function validateCheckoutForm() {
+  if (cart.length === 0) {
+    alert("Your cart is empty!");
+    return false;
+  }
+
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
+  const address = document.getElementById("customerAddress").value.trim();
+  const time = document.getElementById("deliveryTime").value;
+  const location = document.getElementById("deliveryLocation");
+
+  if (!name || !phone || !address || !time || !location.value) {
+    alert("Please complete all delivery details.");
+    return false;
+  }
+  if (!document.getElementById("acceptDeliveryPolicy").checked) {
+    alert("Please read and accept the Delivery & Refund Policy before placing your order.");
+    return false;
+  }
+  return true;
+}
+
+async function saveOrder(paymentStatus = "draft_only") {
   const details = getOrderDetails();
   const payload = {
     id: Date.now().toString().slice(-6),
@@ -227,7 +366,9 @@ async function saveOrder() {
     customerName: document.getElementById("customerName").value.trim(),
     phone: document.getElementById("customerPhone").value.trim(),
     address: document.getElementById("customerAddress").value.trim(),
-    payment: details.payment
+    payment: details.payment,
+    paymentStatus,
+    verified: false
   };
 
   if (window.location.protocol.startsWith("http")) {
@@ -244,7 +385,11 @@ async function saveOrder() {
   }
 
   const localOrders = JSON.parse(localStorage.getItem("ak_orders") || "[]");
-  const saved = { ...payload, status: "Pending WhatsApp Confirmation" };
+  const statusLabel =
+    paymentStatus === "pending_momo_verification"
+      ? "Pending MoMo Verification"
+      : "Draft — Unverified Payment";
+  const saved = { ...payload, status: statusLabel };
   localOrders.unshift(saved);
   localStorage.setItem("ak_orders", JSON.stringify(localOrders));
   return saved;
@@ -257,61 +402,33 @@ function updateDeliveryFee() {
 }
 
 async function checkout() {
-  if (cart.length === 0) {
-    alert("Your cart is empty!");
-    return;
-  }
-
-  const name = document.getElementById("customerName").value.trim();
-  const phone = document.getElementById("customerPhone").value.trim();
-  const address = document.getElementById("customerAddress").value.trim();
-  const time = document.getElementById("deliveryTime").value;
-  const location = document.getElementById("deliveryLocation");
-
-  if (!name || !phone || !address || !time || !location.value) {
-    alert("Please complete all delivery details.");
-    return;
-  }
-  if (!document.getElementById("acceptDeliveryPolicy").checked) {
-    alert("Please read and accept the Delivery & Refund Policy before placing your order.");
-    return;
-  }
+  if (!validateCheckoutForm()) return;
 
   const details = getOrderDetails();
   if (details.payment === "MoMo PSB transfer") {
     await loadMomoPaymentDetails();
   }
 
-  let message = "Hello, I want to order:\n\n";
-  cart.forEach(item => {
-    message += `- ${item.quantity} × ${item.name} — ₦${item.price * item.quantity}\n`;
-  });
+  await saveOrder("draft_only");
+  openWhatsAppDraft(buildOrderSnapshot(), language);
+}
 
-  message += `\n*Food Total:* ₦${total}`;
-  message += `\n*Delivery Fee:* ₦${deliveryFee}`;
-  message += `\n*Grand Total:* ₦${total + deliveryFee}\n\n`;
-  message += `*Customer Name:* ${name}\n`;
-  message += `*Phone:* ${phone}\n`;
-  message += `*Address:* ${address}\n`;
-  message += `*Payment:* ${details.payment}\n`;
+async function handlePendingTransferClick() {
+  if (!validateCheckoutForm()) return;
+
+  const details = getOrderDetails();
   if (details.payment === "MoMo PSB transfer") {
-    message += `*MoMo PSB:* ${VENDOR_CONFIG.momoAccountNumber} (${VENDOR_CONFIG.momoAccountName})\n`;
+    await loadMomoPaymentDetails();
   }
-  message += `*Delivery Area:* ${location.options[location.selectedIndex].text}\n`;
-  message += `*Delivery Time:* ${time}`;
 
-  await saveOrder();
-  window.open(
-    `https://wa.me/${VENDOR_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`,
-    "_blank",
-    "noopener,noreferrer"
-  );
+  await saveOrder("pending_momo_verification");
+  confirmTransferInitiated(buildOrderSnapshot(), language);
 }
 
 async function downloadReceipt() {
   if (!validateOrder()) return;
   const details = getOrderDetails();
-  const order = await saveOrder();
+  const order = await saveOrder("draft_only");
   const receiptWindow = window.open("", "_blank");
   if (!receiptWindow) {
     alert("Please allow pop-ups to download the receipt.");
@@ -319,7 +436,7 @@ async function downloadReceipt() {
   }
   const items = cart.map(item => `<li>${item.quantity} × ${item.name} — ₦${item.price * item.quantity}</li>`).join("");
   receiptWindow.document.write(
-    `<!doctype html><html><head><title>Receipt ${order.id}</title><style>body{font-family:Arial;max-width:600px;margin:30px auto;color:#333}h1{color:#8b0000}.total{font-size:1.2em;font-weight:bold}button{padding:.7rem 1rem}</style></head><body><h1>🥣 Akara & Koko</h1><p>Order #${order.id}</p><ul>${items}</ul><p>Food Total: ₦${total}</p><p>Delivery Fee: ₦${deliveryFee}</p><p class="total">Grand Total: ₦${total + deliveryFee}</p><p><b>Delivery:</b><br>${details.location}<br>${details.deliveryTime}</p><p><b>Payment:</b> ${details.payment}</p><button onclick="print();close()">Save as PDF / Print</button></body></html>`
+    `<!doctype html><html><head><title>Receipt ${order.id}</title><style>body{font-family:Arial;max-width:600px;margin:30px auto;color:#333}h1{color:#8b0000}.total{font-size:1.2em;font-weight:bold}button{padding:.7rem 1rem}</style></head><body><h1>🥣 Akara & Koko</h1><p>Order #${order.id}</p><p><strong>Status:</strong> ${order.status || "Draft — Unverified Payment"}</p><ul>${items}</ul><p>Food Total: ₦${total}</p><p>Delivery Fee: ₦${deliveryFee}</p><p class="total">Grand Total: ₦${total + deliveryFee}</p><p><b>Delivery:</b><br>${details.location}<br>${details.deliveryTime}</p><p><b>Payment:</b> ${details.payment}</p><button onclick="print();close()">Save as PDF / Print</button></body></html>`
   );
   receiptWindow.document.close();
 }
@@ -334,6 +451,7 @@ function applyLanguage(lang) {
   const toggleBtn = document.getElementById("languageToggle");
   if (toggleBtn) toggleBtn.textContent = language === "en" ? "Yorùbá" : "English";
   applyTheme(localStorage.getItem("ak_theme_mode") || "auto");
+  setPaymentBanner("draft_only", language);
 }
 
 function toggleLanguage() {
@@ -496,6 +614,8 @@ window.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("policyLink")?.addEventListener("click", openDeliveryPolicy);
   document.getElementById("whatsapp-confirm-btn")?.addEventListener("click", checkout);
+  document.getElementById("sendWhatsappDraftBtn")?.addEventListener("click", checkout);
+  document.getElementById("markPendingTransferBtn")?.addEventListener("click", handlePendingTransferClick);
   document.querySelectorAll('input[name="payment"]').forEach(input =>
     input.addEventListener("change", async () => {
       const details = document.getElementById("momoPaymentDetails");

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Printable Shop QR Poster — Akara &amp; Koko</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: #f2f2f2;
@@ -78,11 +78,20 @@
       margin-bottom: 14px;
       text-transform: uppercase;
     }
+    .qr-balance {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      margin: 0 auto 14px;
+      max-width: 470px;
+    }
     .qr-frame {
-      width: 210px;
-      height: 210px;
-      margin: 0 auto 12px;
-      padding: 10px;
+      width: 175px;
+      height: 175px;
+      flex-shrink: 0;
+      padding: 8px;
       border: 3px solid #111;
       border-radius: 12px;
       background: #fff;
@@ -95,12 +104,35 @@
       height: 100%;
       object-fit: contain;
     }
+    .qr-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .qr-disclaimer {
+      font-size: 0.82rem;
+      color: #444;
+      line-height: 1.45;
+      background: #f9f9f9;
+      border-left: 3px solid #8b0000;
+      padding: 8px 10px;
+      border-radius: 0 6px 6px 0;
+    }
+    .counter-rule {
+      font-size: 0.82rem;
+      color: #5c3d00;
+      line-height: 1.45;
+      background: #fff8e6;
+      border: 1px solid #e6c25b;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
     .steps {
       font-size: 0.92rem;
       color: #333;
       line-height: 1.5;
       margin: 0 auto;
-      max-width: 340px;
+      max-width: 390px;
     }
     .momo-box {
       margin: 14px 20px;
@@ -133,6 +165,24 @@
       padding: 12px 16px;
       font-size: 0.88rem;
     }
+    @media (max-width: 540px) {
+      .poster {
+        width: 100%;
+        min-height: auto;
+      }
+      .qr-balance {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .qr-frame {
+        margin: 0 auto;
+      }
+      .qr-disclaimer {
+        border-left: none;
+        border-top: 3px solid #8b0000;
+        border-radius: 6px;
+      }
+    }
     @media print {
       body { background: #fff; padding: 0; }
       .no-print { display: none !important; }
@@ -144,7 +194,7 @@
 
   <!-- Interactive setup bar (hidden automatically when printing) -->
   <div class="no-print">
-    <input id="url-input" type="text" placeholder="Paste live app URL (e.g. https://akara-koko.netlify.app)" />
+    <input id="url-input" type="text" placeholder="Paste live app URL (e.g. https://akara-koko-app.vercel.app)" />
     <button type="button" onclick="updatePoster()">Update QR</button>
     <button type="button" onclick="window.print()" style="background:#111;">Print Poster (Ctrl+P)</button>
   </div>
@@ -157,8 +207,19 @@
 
     <div class="qr-section">
       <div class="scan-badge">Scan to Order &amp; Pay</div>
-      <div class="qr-frame">
-        <img id="qr-img" alt="Scan to open Akara & Koko Menu and MoMo PSB Payment" />
+      <div class="qr-balance">
+        <div class="qr-frame">
+          <img id="qr-img" alt="Scan to open Akara & Koko Menu and MoMo PSB Payment" />
+        </div>
+        <div class="qr-notes">
+          <p class="qr-disclaimer">
+            Scan to read the account details. This QR does not initiate or verify a payment. Confirm transfers in your MoMo account before fulfilling an order.
+          </p>
+          <p class="counter-rule">
+            Orders stay <strong>Pending Verification</strong> until MoMo PSB credits
+            <strong>8030416896 (SAFIRIYU KAFAYAT BOLANLE)</strong> — WhatsApp drafts do not count as payment.
+          </p>
+        </div>
       </div>
       <p class="steps">
         <strong>1.</strong> Scan QR code with your phone camera<br />
@@ -180,7 +241,7 @@
 
   <script>
     // Default live URL — update before printing once deployed
-    const DEFAULT_APP_URL = "https://akara-koko.netlify.app";
+    const DEFAULT_APP_URL = "https://akara-koko-app.vercel.app";
 
     function renderQR(targetUrl) {
       const encoded = encodeURIComponent(targetUrl);

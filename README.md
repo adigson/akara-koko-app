@@ -1,18 +1,23 @@
 # 🍲 Akara & Koko — Local Food Ordering & MoMo PSB PWA
 
-A lightweight, mobile-first Progressive Web App (PWA) built for **Akara & Koko** (Adeun, Abeokuta, Ogun State) to streamline walk-in QR ordering, direct **MoMo PSB** bank transfers, and instant **WhatsApp** order confirmations—with full **English / Yorùbá** bilingual support and **Day / Night / Auto** adaptive theming.
+A lightweight, mobile-first Progressive Web App (PWA) built for **Akara & Koko** (Adeun, Abeokuta, Ogun State) to support walk-in QR ordering, direct **MoMo PSB** transfer instructions, and transparent **WhatsApp** order drafts—deployed as a static site on **Vercel** with full **English / Yorùbá** bilingual support and **Day / Night / Auto** adaptive theming.
+
+**Live App:** `https://akara-koko-app.vercel.app`
 
 ---
 
 ## ✨ Key Features
 
-- **Digital Menu & Cart:** Browse freshly fried *Àkàrà* and hot *Kókó / Ògì* (bottled or servable) with instant quantity and total calculation.
-- **Direct MoMo PSB Payment Flow:** Displays the vendor's 10-digit MoMo PSB account number, one-tap copy button, MTN MoMo USSD dial trigger (`*671#`), and scannable QR code.
-- **One-Tap WhatsApp Order & Receipt Alert:** Formats the customer's itemized cart, delivery mode, and MoMo transfer note into a pre-filled WhatsApp message sent directly to the vendor.
-- **Printable Shop Counter QR Poster (`print-qr.html`):** Print-ready A5/A4 counter standee allowing walk-in customers to scan with their phone camera, view the menu, and transfer directly to MoMo PSB.
-- **Bilingual UI (English & Standard Yorùbá):** Instant toggle between English and tone-marked, idiomatic Yorùbá (*Àtòjọ Oúnjẹ*, *Ìsanwó*, *Àdàkọ Nọ́ńbà Àkọọ́lẹ̀*).
-- **3-Mode Theme Switcher:** Seamless toggle across **Auto** (follows device system theme), **Day (`Ọ̀sán`)**, and **Night (`Òru`)** modes.
-- **Offline-Ready PWA:** Includes `manifest.json` and `service-worker.js` for home-screen installation and fast repeat loads on low-bandwidth mobile connections.
+- **Digital Menu & Cart:** Browse freshly fried *Àkàrà* and hot *Kókó / Ògì* (bottled or servable) with live quantity controls, delivery-zone pricing, and grand-total calculation.
+- **Honest Two-Step Checkout (Free-Tier Safe):** Separates WhatsApp draft handoffs from transfer claims so no UI toast or message implies payment has cleared:
+  - **Open WhatsApp Order Draft (`#sendWhatsappDraftBtn`):** Logs a `draft_only` record and opens `wa.me` prefixed with `[DRAFT - UNVERIFIED PAYMENT]`.
+  - **Pending Verification Action (`#markPendingTransferBtn`):** Moves the local order record to `pending_momo_verification` (`verified: false`) without marking it paid.
+  - **Status Banner (`#paymentStatusBanner`):** Displays theme-aware `status-unverified` and `status-pending` states in both English and Yorùbá.
+- **Direct MoMo PSB Payment Flow:** Displays the vendor account (`8030416896` — `SAFIRIYU KAFAYAT BOLANLE`), one-tap copy, MTN MoMo USSD dial helper (`*671#`), and QR account details (with explicit non-verification disclaimers).
+- **Printable Shop Counter QR Poster (`print-qr.html`):** Balanced A5/A4 counter standee pairing the QR code with payment disclaimers and the counter rule that WhatsApp drafts do not count as payment.
+- **Bilingual UI (English & Standard Yorùbá):** Instant toggle via `localStorage` (`ak_lang`) across menus, buttons, themes, and payment status banners.
+- **3-Mode Theme Switcher:** Toggle across **Auto** (system preference), **Day (`Ọ̀sán`)**, and **Night (`Òru`)** using CSS custom properties in `css/style.css` (including `--warning-fg` for dark-mode readability).
+- **Offline-Ready Static PWA:** Uses `manifest.json`, `service-worker.js`, and `localStorage` (`akaraKokoOrders`, `ak_orders`) for zero-backend hosting on Vercel.
 
 ---
 
@@ -21,15 +26,17 @@ A lightweight, mobile-first Progressive Web App (PWA) built for **Akara & Koko**
 ```text
 akara-koko-app/
 ├── css/
-│   └── style.css          # Responsive layout & Light/Dark theme variables
-├── data/                  # Menu & order data store
+│   └── style.css          # Responsive layout, theme tokens & status banners
+├── data/                  # Menu & order reference data
 ├── images/                # Product visuals (akara.png, koko-bottle.png, koko-cup.png)
 ├── js/
-│   └── app.js             # Cart logic, MoMo PSB config, WhatsApp dispatch, i18n & theme toggle
-├── index.html             # Main storefront & checkout interface
-├── print-qr.html          # Printable vendor counter QR standee
+│   └── app.js             # Cart, draft/pending state machine, WhatsApp handoff, i18n & theme
+├── index.html             # Main storefront, MoMo PSB card & two-step checkout
+├── print-qr.html          # Printable counter QR poster with verification rules
+├── vercel.json            # Static build/output config for Vercel
 ├── manifest.json          # PWA metadata
 ├── service-worker.js      # Offline caching worker
-├── server.js              # Optional Node.js/Express backend server
-├── .env.example           # Environment variable template
-└── package.json
+├── .env.example           # Optional environment template (for non-static/local servers)
+├── package.json           # Validated manifest & optional scripts
+└── backend/               # Optional server code kept outside Vercel's static root
+    └── server.js
