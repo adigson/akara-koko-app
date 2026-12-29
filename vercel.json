@@ -1,7 +1,3 @@
 {
-  "functions": {
-    "backend/server.js": {
-      "excludeFiles": "**/*"
-    }
-  }
+  "cleanUrls": true
 }
