@@ -1,4 +1,7 @@
 {
-  "buildCommand": "",
-  "outputDirectory": "."
+  "functions": {
+    "backend/server.js": {
+      "excludeFiles": "**/*"
+    }
+  }
 }
